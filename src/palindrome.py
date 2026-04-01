@@ -19,6 +19,7 @@
 
 # Standard libraries
 import argparse
+import random
 import re
 import unicodedata
 
@@ -57,6 +58,15 @@ def main() :
     print(f"Seed: '{args.seed}'")
     print(f"Lang: {args.lang}")
 
+    if (args.lang == "fr") :
+        wordList = loadWords("./resources/wordList_fr.txt")
+    elif (args.lang == "eng") :
+        wordList = loadWords("./resources/wordList_en.txt")
+    
+    
+    for _ in range(10) :
+        s = normaliseString(random.choice(wordList))
+        print(s)
 
 
 
@@ -64,10 +74,18 @@ def normaliseString(s: str) -> str :
     
     # Decompose accented characters (é -> e + combining accent), then drop the accent marks
     nfkd = unicodedata.normalize("NFKD", s)
-    without_accents = "".join(c for c in nfkd if not unicodedata.combining(c))
+    s_withoutAccent = "".join(c for c in nfkd if not unicodedata.combining(c))
     
     # Keep only a-z letters
-    return re.sub(r"[^a-z]", "", without_accents.lower())
+    return re.sub(r"[^a-z]", "", s_withoutAccent.lower())
+
+
+
+
+
+def loadWords(filepath: str) -> list[str] :
+    with open(filepath, "r", encoding = "utf-8") as f :
+        return [line.strip() for line in f if line.strip()]
 
 
 
